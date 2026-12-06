@@ -68,9 +68,12 @@ COPY --from=build-jsa kafka.jsa /opt/kafka/kafka.jsa
 COPY --from=build-jsa storage.jsa /opt/kafka/storage.jsa
 # KubeDB's startup scripts, the JMX exporter agent and the Cruise Control metrics reporter are
 # provided at runtime by the kubedb/kafka-init image (mounted at /opt/kafka/init-scripts).
+# The entrypoint is only for running the image on its own: the KubeDB operator sets each
+# container's command, which overrides it.
+COPY --chmod=755 scripts/entrypoint.sh /opt/kafka/scripts/entrypoint.sh
 USER kafka
 
 WORKDIR $HOME
 EXPOSE 9092 9093
 
-CMD ["/opt/kafka/init-scripts/launch.sh"]
+ENTRYPOINT ["/opt/kafka/scripts/entrypoint.sh"]
