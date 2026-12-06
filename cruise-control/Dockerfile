@@ -4,10 +4,10 @@ FROM eclipse-temurin:21-jdk AS cruisecontrol
 ARG CC_VERSION
 
 # Fetch Cruise-Control binary
-# https://github.com/linkedin/cruise-control/releases contains all the kafka release binary
+# https://github.com/cruise-control-for-kafka/cruise-control/releases contains all the kafka release binary
 RUN set -eux \
     && apt-get update && apt-get upgrade -y && apt-get install -y --no-install-recommends ca-certificates wget git \
-    && wget -O /opt/cc.tar.gz https://github.com/linkedin/cruise-control/archive/refs/tags/${CC_VERSION}.tar.gz
+    && wget -O /opt/cc.tar.gz https://github.com/cruise-control-for-kafka/cruise-control/archive/refs/tags/${CC_VERSION}.tar.gz
 
 # Extract
 RUN set -eux \
@@ -27,11 +27,11 @@ RUN set -eux \
 	&& git commit -m "Init local repo." \
 	&& git tag -a ${CC_VERSION} -m "Init local version."
 
-# Build
+# Build. Since 3.1.0 the build no longer derives the version from the git tag, so it is passed with -Pversion.
 RUN set -eux \
-    && ./gradlew clean \
-    && ./gradlew jar \
-    && ./gradlew jar copyDependantLibs
+    && ./gradlew -Pversion=${CC_VERSION} clean \
+    && ./gradlew -Pversion=${CC_VERSION} jar \
+    && ./gradlew -Pversion=${CC_VERSION} jar copyDependantLibs
 
 
 FROM node:20.11.1-buster as cruisecontrol_ui
